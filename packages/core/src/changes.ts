@@ -1,6 +1,7 @@
 export interface PositionChanges {
   name: string;
   keep: number[];
+  /** Outermost first: the order the plates come off. */
   remove: number[];
   add: number[];
 }
@@ -56,10 +57,10 @@ export function arrange(current: Resolved, proposal: Proposal): Arranged {
     if (loose) {
       const kept = keptAnywhereThenAdded(now(i), next).slice(0, shared(now(i), next));
       const remove = without(now(i), kept);
-      return { name, keep: weights(kept), remove: weights(remove), add: weights(without(next, kept)) };
+      return { name, keep: weights(kept), remove: weights([...remove].reverse()), add: weights(without(next, kept)) };
     }
     const kept = sharedRun(now(i), next);
-    return { name, keep: weights(next.slice(0, kept)), remove: weights(now(i).slice(kept)), add: weights(next.slice(kept)) };
+    return { name, keep: weights(next.slice(0, kept)), remove: weights(now(i).slice(kept).reverse()), add: weights(next.slice(kept)) };
   });
 
   const hardwareChanges: HardwareChanges[] = [];
