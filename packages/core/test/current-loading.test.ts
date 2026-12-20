@@ -189,8 +189,8 @@ describe("Load with a current loading: properties (spec 16.6)", { timeout: 30_00
       changes.positions.forEach(({ name, keep, remove, add }, i) => {
         const now = current.positions.find((position) => position.name === name)?.plates ?? [];
         expect(loading.positions[i]!.plates, label).toEqual([...keep, ...add]);
-        expect(now, label).toEqual([...keep, ...remove]);
-        if (remove.length > 0 && add.length > 0) expect(remove[0], label).not.toBe(add[0]);
+        expect(now, label).toEqual([...keep, ...[...remove].reverse()]);
+        if (remove.length > 0 && add.length > 0) expect(remove.at(-1), label).not.toBe(add[0]);
       });
       const plates = changes.positions.reduce((sum, { remove, add }) => sum + remove.length + add.length, 0);
       const screws = changes.hardware.reduce((sum, { from, to, count }) => sum + count * (from && to ? 2 : 1), 0);
@@ -208,6 +208,11 @@ describe("Load with a current loading: rules (spec 16.3)", () => {
     const stripped = loadFrom("barbell", "68", { positions: eachSide(22.5, 2.5, 5) });
     expect(stripped.loading!.positions).toEqual(eachSide(22.5, 2.5));
     expect(stripped.loading!.changes!.positions[0]).toEqual({ name: "left", keep: [22.5, 2.5], remove: [5], add: [] });
+  });
+
+  it("lists the plates to take off from the outermost inward", () => {
+    const result = loadFrom("barbell", "63", { positions: eachSide(22.5, 5, 2.5, 1.25) });
+    expect(result.loading!.changes!.positions[0]).toEqual({ name: "left", keep: [22.5], remove: [1.25, 2.5, 5], add: [] });
   });
 
   it("puts added plates on outside the kept plates, heaviest first, micro plate outermost", () => {
