@@ -134,9 +134,9 @@
   gap: 0.625rem;
 }
 
-.primary,
-.secondary,
-.quiet {
+:where(button, label).primary,
+:where(button, label).secondary,
+:where(button, label).quiet {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -149,7 +149,7 @@
   cursor: pointer;
 }
 
-.primary {
+:where(button, label).primary {
   background: var(--ink);
   color: var(--paper);
 }
@@ -159,7 +159,7 @@
   cursor: progress;
 }
 
-.secondary {
+:where(button, label).secondary {
   background: var(--surface);
   color: var(--ink);
 }
